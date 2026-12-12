@@ -1534,3 +1534,321 @@ textarea.fill-input { width: 100%; resize: vertical; min-height: 90px; }
   .nav-title { font-size: 1.25rem; }
   .dash-grid { gap: var(--space-3); }
 }
+
+/* ============================================================================
+   Motion & polish layer
+   Uses the individual `translate` / `scale` properties so entrance animations
+   never fight the hover `transform` states used across the app.
+   ============================================================================ */
+@keyframes riseIn {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes popIn {
+  0%   { opacity: 0; scale: 0.82; }
+  60%  { scale: 1.04; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes slideDown {
+  from { opacity: 0; translate: 0 -8px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes shakeX {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+@keyframes correctPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+@keyframes toastTimer {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+@keyframes floatOrb {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(-12px, 16px, 0) rotate(7deg); }
+}
+@keyframes checkPop {
+  0% { scale: 0.3; opacity: 0; }
+  70% { scale: 1.2; }
+  100% { scale: 1; opacity: 1; }
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.view.active { animation: riseIn 0.38s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* Hero entrance */
+.hero-badge { animation: riseIn 0.5s 0.04s both; }
+.hero h1 { animation: riseIn 0.55s 0.09s both; }
+.hero .subtitle { animation: riseIn 0.55s 0.15s both; }
+.hero-actions { animation: riseIn 0.55s 0.21s both; }
+.hero::after { animation: floatOrb 14s ease-in-out infinite alternate; }
+
+/* Card entrances */
+.dash-stat, .lesson-card, .pathway-unit, .exam-card, .plan-week,
+.cheat-card, .fc-deck, .fc-folder, .glossary-item, .video-card,
+.micro-focus, .weak-item, .questions-intro {
+  animation: riseIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.ring-item { animation: popIn 0.5s both; }
+
+/* Staggered grids */
+.dash-grid > *:nth-child(1), .lesson-grid > *:nth-child(1), .exam-grid > *:nth-child(1),
+.pathway-units > *:nth-child(1), .hex-grid > *:nth-child(1), .fc-deck-grid > *:nth-child(1),
+.rings-wrap > *:nth-child(1), .cheat-grid > *:nth-child(1) { animation-delay: 0ms; }
+.dash-grid > *:nth-child(2), .lesson-grid > *:nth-child(2), .exam-grid > *:nth-child(2),
+.pathway-units > *:nth-child(2), .hex-grid > *:nth-child(2), .fc-deck-grid > *:nth-child(2),
+.rings-wrap > *:nth-child(2), .cheat-grid > *:nth-child(2) { animation-delay: 35ms; }
+.dash-grid > *:nth-child(3), .lesson-grid > *:nth-child(3), .exam-grid > *:nth-child(3),
+.pathway-units > *:nth-child(3), .hex-grid > *:nth-child(3), .fc-deck-grid > *:nth-child(3),
+.rings-wrap > *:nth-child(3), .cheat-grid > *:nth-child(3) { animation-delay: 70ms; }
+.dash-grid > *:nth-child(4), .lesson-grid > *:nth-child(4), .exam-grid > *:nth-child(4),
+.pathway-units > *:nth-child(4), .hex-grid > *:nth-child(4), .fc-deck-grid > *:nth-child(4),
+.rings-wrap > *:nth-child(4), .cheat-grid > *:nth-child(4) { animation-delay: 105ms; }
+.lesson-grid > *:nth-child(5), .hex-grid > *:nth-child(5), .pathway-units > *:nth-child(5),
+.exam-grid > *:nth-child(5), .cheat-grid > *:nth-child(5) { animation-delay: 140ms; }
+.lesson-grid > *:nth-child(6), .hex-grid > *:nth-child(6), .pathway-units > *:nth-child(6),
+.exam-grid > *:nth-child(6), .cheat-grid > *:nth-child(6) { animation-delay: 175ms; }
+.lesson-grid > *:nth-child(7), .hex-grid > *:nth-child(7), .pathway-units > *:nth-child(7),
+.exam-grid > *:nth-child(7), .cheat-grid > *:nth-child(7) { animation-delay: 210ms; }
+.lesson-grid > *:nth-child(8), .hex-grid > *:nth-child(8), .pathway-units > *:nth-child(8),
+.exam-grid > *:nth-child(8), .cheat-grid > *:nth-child(8) { animation-delay: 245ms; }
+.lesson-grid > *:nth-child(n+9), .hex-grid > *:nth-child(n+9), .pathway-units > *:nth-child(n+9) { animation-delay: 280ms; }
+
+/* Header chrome */
+.header-band.scrolled {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0.72) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(15 23 42 / 0.05),
+    0 14px 40px rgb(15 23 42 / 0.12);
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0;
+  transition: left var(--lg-transition), right var(--lg-transition), opacity var(--lg-transition);
+}
+.nav-link.active::after { left: 32%; right: 32%; opacity: 0.35; }
+.logo i { transition: transform 0.5s var(--lg-transition-spring); }
+.logo:hover i { transform: rotate(-12deg) scale(1.08); }
+.chip { transition: transform var(--lg-transition), box-shadow var(--lg-transition); }
+.chip:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgb(37 99 235 / 0.16); }
+
+/* Buttons */
+.btn, .btn-ghost, .filter-chip, .tab, .q-type-chip, .plan-unit {
+  transition: transform var(--lg-transition), box-shadow var(--lg-transition),
+              background-color var(--lg-transition), border-color var(--lg-transition),
+              color var(--lg-transition);
+}
+.btn-primary {
+  background-image: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.28) 48%, transparent 64%);
+  background-size: 240% 100%;
+  background-position: 110% 0;
+  transition: background-position 0.65s ease, transform var(--lg-transition), box-shadow var(--lg-transition), background-color var(--lg-transition);
+}
+.btn-primary:hover { background-position: -10% 0; }
+.btn i { transition: transform var(--lg-transition); }
+.btn:hover i { transform: translateX(2px) rotate(-5deg); }
+.btn-ghost:hover i { transform: translateX(-2px); }
+.filter-chip:hover, .tab:hover, .q-type-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--part1);
+  color: var(--part1);
+  box-shadow: 0 6px 16px rgb(15 23 42 / 0.08);
+}
+.filter-chip.active:hover, .tab.active:hover { color: #fff; }
+
+/* Section headings */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 var(--space-4);
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.section-head p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.04);
+}
+.section-pill i { color: var(--part2); }
+
+/* Pull rings into a proper card */
+.rings-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--lg-radius);
+  padding: var(--space-5);
+  box-shadow: 0 4px 20px -6px rgb(0 0 0 / 0.05);
+  margin-bottom: var(--space-2);
+}
+.ring-item { padding: var(--space-2) 0; }
+.ring-svg { transition: transform var(--lg-transition); }
+.ring-item:hover .ring-svg { transform: rotate(-90deg) scale(1.04); }
+.ring-val { font-variant-numeric: tabular-nums; }
+
+/* Stat cards */
+.dash-stat .v { font-variant-numeric: tabular-nums; }
+.icon-wrap { transition: transform var(--lg-transition-spring), box-shadow var(--lg-transition); }
+.dash-stat:hover .icon-wrap { transform: rotate(-5deg) scale(1.07); box-shadow: 0 8px 18px rgb(15 23 42 / 0.10); }
+
+/* Nav / page headers */
+.nav-bar {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: var(--space-5);
+}
+.nav-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nav-bar .btn-ghost { flex-shrink: 0; }
+
+/* Progress bars */
+.quiz-progress-wrap { display: flex; align-items: center; gap: var(--space-2); }
+.quiz-progress {
+  width: clamp(80px, 14vw, 170px);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.quiz-progress span, .fc-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--part1), var(--part4));
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.quiz-progress span { animation: barGrow 0.5s ease both; transform-origin: left; }
+.fc-progress {
+  width: min(340px, 100%);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.fc-hint { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+/* Quiz feedback */
+.option.correct { animation: correctPop 0.4s ease; }
+.option.wrong { animation: shakeX 0.4s ease; }
+.quiz-feedback { animation: slideDown 0.3s ease both; }
+.quiz-footer .btn-primary { animation: popIn 0.35s both; }
+
+/* Toasts */
+.toast { overflow: hidden; }
+.toast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.45);
+  transform-origin: left;
+  animation: toastTimer 3s linear forwards;
+}
+.toast.danger { background: var(--danger); }
+.toast.info { background: var(--ink); }
+
+/* Periodic table */
+.pel { transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, outline-color 0.18s ease; }
+.pel.selected {
+  outline: 2px solid var(--part1);
+  outline-offset: 1px;
+  transform: scale(1.08);
+  z-index: 5;
+  box-shadow: 0 8px 18px rgb(37 99 235 / 0.25);
+}
+.sidebar-content { animation: riseIn 0.35s both; }
+.elem-sym { animation: popIn 0.35s both; }
+.elem-fact { animation: riseIn 0.4s 0.05s both; }
+
+/* Flashcards */
+.fc-card { will-change: transform; }
+.fc-card:not(.flipped):hover { transform: translateY(-4px) rotateX(2deg); }
+.fc-card.flipped:hover { transform: rotateY(180deg) translateY(-4px); }
+.fc-folder:hover { transform: translateX(3px); }
+.fc-deck:hover { transform: translateY(-3px) rotate(-0.4deg); }
+.fc-btn-know, .fc-btn-dontknow { transition: transform var(--lg-transition), background-color var(--lg-transition), border-color var(--lg-transition), color var(--lg-transition); }
+.fc-btn-know:hover, .fc-btn-dontknow:hover { transform: translateY(-2px) scale(1.02); }
+.fc-btn-know:active, .fc-btn-dontknow:active { transform: scale(0.97); }
+.fc-card-actions { gap: var(--space-4); }
+
+/* Micro lessons & plan */
+.micro-item.done i.fa-circle-check { animation: checkPop 0.35s both; }
+.plan-unit:hover { transform: translateY(-2px) scale(1.05); }
+.plan-week:hover { transform: translateY(-2px); }
+.plan-week .week-complete-badge { animation: popIn 0.45s both; }
+
+/* Empty states */
+#weakList > p, #dashNotifications > p, #notifList > p {
+  padding: var(--space-6);
+  border-radius: var(--lg-radius-sm);
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+}
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: padding-box; }
+
+/* Small-screen alignment */
+@media (max-width: 768px) {
+  .section-head { align-items: flex-start; flex-direction: column; gap: var(--space-2); margin-top: var(--space-6); }
+  .section-pill { align-self: flex-start; }
+  .rings-wrap { padding: var(--space-4); }
+  .quiz-progress-wrap { gap: 6px; }
+  .quiz-progress { width: 70px; }
+  .nav-bar { align-items: flex-start; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

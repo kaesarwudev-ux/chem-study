@@ -246,10 +246,10 @@ window.app = {
       const elAvg = document.getElementById('statAvg');
       const elAttempts = document.getElementById('statAttempts');
       const elErrors = document.getElementById('statErrors');
-      if (elMastered) elMastered.textContent = completed;
-      if (elAvg) elAvg.textContent = Math.round(avgBest) + '%';
-      if (elAttempts) elAttempts.textContent = totalAttempts;
-      if (elErrors) elErrors.textContent = STATE.errors.length;
+      if (elMastered) this.animateCount(elMastered, completed);
+      if (elAvg) this.animateCount(elAvg, Math.round(avgBest), '%');
+      if (elAttempts) this.animateCount(elAttempts, totalAttempts);
+      if (elErrors) this.animateCount(elErrors, STATE.errors.length);
 
       // Part radial rings
       const parts = {};
@@ -665,33 +665,104 @@ window.app = {
     }
   },
 
+  // Fisher–Yates shuffle (returns a copy)
+  shuffleList(list) {
+    const a = (list || []).slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+
+  // Build plausible wrong options from other units' real content.
+  distractors(correct, pool, n = 3) {
+    const seen = new Set([String(correct || '').trim().toLowerCase()]);
+    const out = [];
+    for (const raw of this.shuffleList(pool)) {
+      const t = String(raw == null ? '' : raw).trim();
+      if (!t || seen.has(t.toLowerCase())) continue;
+      seen.add(t.toLowerCase());
+      out.push(t);
+      if (out.length === n) break;
+    }
+    let i = 1;
+    while (out.length < n) out.push(`None of the above (${i++})`);
+    return out;
+  },
+
+  mcq(id, stem, correct, wrongOptions, explanation) {
+    return { id, type: 'mcq', stem, options: [correct, ...wrongOptions].slice(0, 4), answer: 0, explanation };
+  },
+
   generateQuestions(unitId, qType) {
     const u = UNIT_MAP[unitId];
     const qs = [];
     const baseId = `q${unitId}-${qType}-`;
+    const others = UNITS.filter(x => x.id !== unitId);
+    const norm = t => String(t || '').trim().toLowerCase();
+    const own = {
+      ideas: (u.keyIdeas || []).map(norm),
+      watches: (u.watchOuts || []).map(norm),
+      formulas: (u.formulas || []).map(f => norm(`${f.label} ${f.eq}`)),
+    };
+    const otherTitles = others.map(x => x.title);
+    const otherIdeas = others.flatMap(x => x.keyIdeas || []).filter(t => !own.ideas.includes(norm(t)));
+    const otherWatches = others.flatMap(x => x.watchOuts || []).filter(t => !own.watches.includes(norm(t)));
+    const otherFormulas = others.flatMap(x => (x.formulas || []).map(f => `${f.label} → ${f.eq}`));
 
     if (qType === 'mcq') {
-      qs.push({ id: baseId + '1', type: 'mcq', stem: `What is the main focus of Unit ${unitId} — "${u.short}"?`, options: [u.title, 'Unrelated topic 1', 'Unrelated topic 2', 'Unrelated topic 3'], answer: 0, explanation: u.summary.slice(0, 100) });
-      if (u.keyIdeas && u.keyIdeas[0]) qs.push({ id: baseId + '2', type: 'mcq', stem: `Which of the following is a key idea in this unit?`, options: [u.keyIdeas[0], 'Incorrect idea A', 'Incorrect idea B', 'Incorrect idea C'], answer: 0, explanation: u.keyIdeas[0] });
-      if (u.watchOuts && u.watchOuts[0]) qs.push({ id: baseId + '3', type: 'mcq', stem: `What should you watch out for in this unit?`, options: [u.watchOuts[0], 'Safe to ignore A', 'Safe to ignore B', 'Safe to ignore C'], answer: 0, explanation: u.watchOuts[0] });
+      qs.push(this.mcq(baseId + '1', `What is the main focus of Unit ${unitId}?`, u.title, this.distractors(u.title, otherTitles), u.summary.slice(0, 160)));
+      if (u.keyIdeas && u.keyIdeas[0]) {
+        const k = u.keyIdeas[0];
+        qs.push(this.mcq(baseId + '2', 'Which of these is a key idea in this unit?', k, this.distractors(k, otherIdeas), k));
+      }
+      if (u.watchOuts && u.watchOuts[0]) {
+        const w = u.watchOuts[0];
+        qs.push(this.mcq(baseId + '3', 'What should you watch out for in this unit?', w, this.distractors(w, [...otherWatches, ...otherIdeas]), w));
+      }
+      if (u.formulas && u.formulas[0]) {
+        const f = u.formulas[0];
+        const correct = `${f.label} → ${f.eq}`;
+        qs.push(this.mcq(baseId + '4', 'Which formula pair belongs to this unit?', correct, this.distractors(correct, otherFormulas), correct));
+      }
+      if (u.keyIdeas && u.keyIdeas.length >= 3) {
+        const good = this.shuffleList(u.keyIdeas).slice(0, 3);
+        const bad = this.distractors('', otherIdeas, 1)[0];
+        const options = [...good, bad];
+        qs.push({ id: baseId + '5', type: 'mcq', stem: `Which of these is NOT a key idea in Unit ${unitId}?`, options, answer: options.indexOf(bad), explanation: `"${bad}" comes from a different unit.` });
+      }
     }
     if (qType === 'fill') {
-      if (u.keyIdeas && u.keyIdeas[0]) qs.push({ id: baseId + 'f1', type: 'fill', stem: `Complete this key idea: ${u.keyIdeas[0].slice(0, -1)}`, answer: u.keyIdeas[0].slice(-1), explanation: u.keyIdeas[0] });
+      if (u.keyIdeas && u.keyIdeas[0]) {
+        const words = u.keyIdeas[0].trim().split(/\s+/);
+        const last = words.pop();
+        qs.push({ id: baseId + 'f1', type: 'fill', stem: `Complete this key idea: ${words.join(' ')} ____`, answer: last, explanation: u.keyIdeas[0] });
+      }
       if (u.formulas && u.formulas[0]) qs.push({ id: baseId + 'f2', type: 'fill', stem: `The formula for ${u.formulas[0].label} is:`, answer: u.formulas[0].eq, explanation: u.formulas[0].eq });
     }
     if (qType === 'tf') {
-      qs.push({ id: baseId + 't1', type: 'tf', stem: `Unit ${unitId} covers "${u.title}".`, answer: true, explanation: u.summary });
-      qs.push({ id: baseId + 't2', type: 'tf', stem: `This unit is in Part ${u.part === 1 ? 2 : 1} of the course.`, answer: false, explanation: `This unit is in Part ${u.part}.` });
+      const wrongPart = this.shuffleList([1, 2, 3, 4].filter(p => p !== u.part))[0];
+      qs.push({ id: baseId + 't1', type: 'tf', stem: `Unit ${unitId} is in Part ${u.part} of the course.`, answer: true, explanation: `Yes — Unit ${unitId} sits in Part ${u.part}.` });
+      qs.push({ id: baseId + 't2', type: 'tf', stem: `Unit ${unitId} is in Part ${wrongPart} of the course.`, answer: false, explanation: `It is in Part ${u.part}, not Part ${wrongPart}.` });
     }
     if (qType === 'numeric') {
-      qs.push({ id: baseId + 'n1', type: 'numeric', stem: `This unit is number ${unitId} out of 40 units.`, answer: String(unitId), explanation: `Unit ${unitId}.` });
+      const microCount = (u.microLessons || []).length;
+      const partCount = UNITS.filter(x => x.part === u.part).length;
+      qs.push({ id: baseId + 'n1', type: 'numeric', stem: 'How many micro-lessons are in this unit?', answer: String(microCount), explanation: `${microCount} micro-lessons.` });
+      qs.push({ id: baseId + 'n2', type: 'numeric', stem: `How many units are in Part ${u.part} of the course?`, answer: String(partCount), explanation: `Part ${u.part} has ${partCount} units.` });
     }
-    if (qType === 'match' && u.keyIdeas && u.keyIdeas.length >= 2) {
-      qs.push({ id: baseId + 'm1', type: 'match', stem: 'Match concepts to their meanings', pairs: u.keyIdeas.slice(0, 3).map((k, i) => ({ left: `Concept ${i + 1}`, right: k })) });
+    if (qType === 'match') {
+      const pairs = (u.formulas || []).slice(0, 3).map(f => ({ left: f.label, right: f.eq }));
+      if (pairs.length >= 2) {
+        qs.push({ id: baseId + 'm1', type: 'match', stem: 'Match each formula name to its expression', pairs });
+      } else if (u.keyIdeas && u.keyIdeas.length >= 2) {
+        qs.push({ id: baseId + 'm1', type: 'match', stem: 'Match each concept to its meaning', pairs: u.keyIdeas.slice(0, 3).map((k, i) => ({ left: `Key idea ${i + 1}`, right: k })) });
+      }
     }
     if (qType === 'order' && u.microLessons && u.microLessons.length >= 3) {
       const titles = u.microLessons.slice(0, 4).map(m => m.title);
-      const shuffled = titles.slice().sort(() => Math.random() - 0.5);
+      const shuffled = this.shuffleList(titles);
       const expected = titles.map(t => shuffled.indexOf(t) + 1).join(',');
       qs.push({ id: baseId + 'o1', type: 'order', stem: 'Type the numbers in the order these micro-lessons should be studied', items: shuffled, expected });
     }
@@ -711,7 +782,7 @@ window.app = {
       // Shuffle MCQ options so the correct answer isn't always first.
       if (q.type === 'mcq' && q.options) {
         const correct = q.options[q.answer];
-        q.options = q.options.slice().sort(() => Math.random() - 0.5);
+        q.options = this.shuffleList(q.options);
         q.answer = q.options.indexOf(correct);
       }
     });
@@ -733,7 +804,10 @@ window.app = {
             <i class="fa-solid fa-${qIcon}"></i>
             <span style="font-weight:600;color:var(--ink)">${q.examId ? 'Mock exam · ' : ''}Question ${q.currentIdx + 1} of ${q.questions.length}</span>
           </div>
-          <div class="plan-progress">${pct}%</div>
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress"><span style="width:${pct}%"></span></div>
+            <span class="plan-progress">${pct}%</span>
+          </div>
         </div>
         <div class="quiz-card">
           <div class="quiz-stem">${this.escapeHtml(qi.stem)}</div>
@@ -1137,6 +1211,9 @@ window.app = {
     try {
       const e = ELEMENT_MAP[z];
       if (!e) return;
+      document.querySelectorAll('.pel.selected').forEach(el => el.classList.remove('selected'));
+      const cell = document.querySelector(`.pel[data-z="${z}"]`);
+      if (cell) cell.classList.add('selected');
       const elSym = document.getElementById('ptSym');
       const elName = document.getElementById('ptName');
       const elZ = document.getElementById('ptZ');
@@ -1379,11 +1456,12 @@ window.app = {
       const stage = document.getElementById('fcCardStage');
       if (stage) {
         stage.innerHTML = `
+          <div class="fc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx}"><span style="width:${Math.round((idx / total) * 100)}%"></span></div>
           <div class="fc-card ${flipped ? 'flipped' : ''}" onclick="app.toggleFlashcard()">
             <div class="fc-card-face front">${this.escapeHtml(card.front)}</div>
             <div class="fc-card-face back">${this.escapeHtml(card.back)}</div>
           </div>
-          <div style="margin-top:var(--space-4);font-size:0.85rem;color:var(--muted)">${idx} / ${total}</div>
+          <div class="fc-hint"><i class="fa-solid fa-hand-pointer"></i> Tap the card to flip · ${idx} / ${total}</div>
         `;
       }
       const deckProgress = document.getElementById('fcDeckProgress');
@@ -1461,6 +1539,36 @@ window.app = {
   // ============================================================================
   // Utils
   // ============================================================================
+  animateCount(el, to, suffix = '') {
+    try {
+      const target = Number(to) || 0;
+      const from = Number(el.dataset.value || 0);
+      el.dataset.value = target;
+      if (from === target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = target + suffix;
+        return;
+      }
+      const start = performance.now();
+      const duration = 550;
+      const tick = now => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(from + (target - from) * eased) + suffix;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    } catch (e) { el.textContent = to + suffix; }
+  },
+
+  initChrome() {
+    try {
+      const band = document.querySelector('.header-band');
+      const onScroll = () => { if (band) band.classList.toggle('scrolled', window.scrollY > 6); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    } catch (e) { console.error('initChrome error:', e); }
+  },
+
   escapeHtml(t) {
     if (t == null) return '';
     const d = document.createElement('div');
@@ -1478,6 +1586,7 @@ window.app = {
 // Initialise with error handling
 try {
   loadState();
+  app.initChrome();
   app.nav('dashboard');
 } catch (e) {
   console.error('Init error:', e);
