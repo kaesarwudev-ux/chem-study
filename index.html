@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ChemStudy — a free NZ Chemistry Olympiad study platform with 40 units, micro-lessons, video lessons, mock exams, flashcards and an interactive periodic table.">
+<meta name="theme-color" content="#f3f4f6">
+<title>ChemStudy — NZ Chemistry Olympiad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M42 18h16v22l18 34c4 8-1 12-8 12H32c-7 0-12-4-8-12l18-34z' fill='none' stroke='white' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M38 62h24' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Liquid-glass refraction filter.
+     The element's own alpha is blurred into a soft edge field, its gradient
+     gives the outward edge normal, and that field drives feDisplacementMap.
+     Result: the backdrop bends along the entire rim and eases back to normal
+     toward the flat centre. Used by .header-band via backdrop-filter. -->
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="softEdge"/>
+      <feConvolveMatrix in="softEdge" order="3" kernelMatrix="-1 0 1 -2 0 2 -1 0 1" divisor="4" bias="0.5" preserveAlpha="true" result="gradX"/>
+      <feConvolveMatrix in="softEdge" order="3" kernelMatrix="-1 -2 -1 0 0 0 1 2 1" divisor="4" bias="0.5" preserveAlpha="true" result="gradY"/>
+      <feColorMatrix in="gradX" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gradXr"/>
+      <feColorMatrix in="gradY" type="matrix" values="0 0 0 0 0  1 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gradYg"/>
+      <feComposite in="gradXr" in2="gradYg" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="displacementMap"/>
+      <feDisplacementMap in="SourceGraphic" in2="displacementMap" scale="300" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="header-band">
+    <div class="header-inner">
+      <a href="#" class="logo" onclick="app.nav('dashboard'); return false;">
+        <i class="fa-solid fa-flask"></i>
+        <span>Chem<span>Study</span></span>
+      </a>
+      <nav class="top-nav" id="topNav">
+        <a class="nav-link" data-view="dashboard" onclick="app.nav('dashboard'); return false;">
+          <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link" data-view="pathway" onclick="app.nav('pathway'); return false;">
+          <i class="fa-solid fa-road"></i><span>Pathway</span>
+        </a>
+        <a class="nav-link" data-view="lessons" onclick="app.nav('lessons'); return false;">
+          <i class="fa-solid fa-book-open-reader"></i><span>Lessons</span>
+        </a>
+        <a class="nav-link" data-view="mock" onclick="app.nav('mock'); return false;">
+          <i class="fa-solid fa-dice"></i><span>Mock Exams</span>
+        </a>
+        <a class="nav-link" data-view="cheat" onclick="app.nav('cheat'); return false;">
+          <i class="fa-solid fa-flask"></i><span>Cheat Sheet</span>
+        </a>
+        <a class="nav-link" data-view="ptable" onclick="app.nav('ptable'); return false;">
+          <i class="fa-solid fa-table"></i><span>Periodic Table</span>
+        </a>
+        <a class="nav-link" data-view="plan" onclick="app.nav('plan'); return false;">
+          <i class="fa-solid fa-calendar"></i><span>Study Plan</span>
+        </a>
+        <a class="nav-link" data-view="flashcards" onclick="app.nav('flashcards'); return false;">
+          <i class="fa-solid fa-clone"></i><span>Flashcards</span>
+        </a>
+        <a class="nav-link" data-view="notifications" id="navNotifications" onclick="app.nav('notifications'); return false;" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+        </a>
+      </nav>
+      <span class="chip" id="progressChip" title="Course progress"><i class="fa-solid fa-circle-check"></i> 0%</span>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ================= DASHBOARD (HOME) ================= -->
+  <section class="view active" id="view-dashboard">
+    <div class="view-wrap">
+      <div class="hero">
+        <div class="hero-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> NZ Chemistry Olympiad</div>
+        <h1>Chemistry Olympiad<br><span style="font-weight:400;color:var(--muted)">Study &amp; Master</span></h1>
+        <p class="subtitle">40 units, 161 micro-lessons, 80 embedded videos, mock exams, progress tracking, flashcards, and an interactive periodic table — built for Olympiad prep.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-large" onclick="app.nav('lessons');">Browse Lessons</button>
+          <button class="btn btn-outline btn-large" onclick="app.nav('mock');">Mock Exams</button>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-stat">
+          <div class="icon-wrap trophy"><i class="fa-solid fa-trophy"></i></div>
+          <div><div class="v" id="statMastered">0</div><div class="l">Units mastered</div></div>
+        </div>
+        <div class="dash-stat">
+          <div class="icon-wrap percentage"><i class="fa-solid fa-percentage"></i></div>
+          <div><div class="v" id="statAvg">0%</div><div class="l">Average best score</div></div>
+        </div>
+        <div class="dash-stat">
+          <div class="icon-wrap pencil"><i class="fa-solid fa-pencil"></i></div>
+          <div><div class="v" id="statAttempts">0</div><div class="l">Quiz attempts</div></div>
+        </div>
+        <div class="dash-stat">
+          <div class="icon-wrap bug"><i class="fa-solid fa-bug"></i></div>
+          <div><div class="v" id="statErrors">0</div><div class="l">Errors to revisit</div></div>
+        </div>
+      </div>
+
+      <div class="rings-wrap" id="ringsWrap"></div>
+      <div class="hex-grid" id="hexGrid"></div>
+      <div class="card spacious" style="margin-top:var(--space-6)">
+        <div class="card-header"><h3><i class="fa-solid fa-bell"></i> Notifications</h3></div>
+        <div id="dashNotifications" style="font-size:0.875rem;color:var(--muted)"></div>
+      </div>
+      <div class="card spacious" style="margin-top:var(--space-4)">
+        <div class="card-header"><h3><i class="fa-solid fa-bug"></i> Errors to Revisit</h3></div>
+        <div id="weakList">
+          <p style="font-size:0.9rem;color:var(--muted);text-align:center">No saved errors yet — mistakes you get wrong appear here automatically.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PATHWAY ================= -->
+  <section class="view" id="view-pathway">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Learning Pathway</h1>
+      </div>
+      <p class="section-note">Work through units in order. Each unit has micro-lessons — complete them all to master the unit. Progress is saved automatically.</p>
+      <div id="pathwayParts"></div>
+    </div>
+  </section>
+
+  <!-- ================= LESSONS ================= -->
+  <section class="view" id="view-lessons">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Lessons</h1>
+      </div>
+      <div class="lesson-filters" id="lessonFilters"></div>
+      <div class="lesson-grid" id="lessonGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= UNIT DETAIL ================= -->
+  <section class="view" id="view-unit-detail">
+    <div class="view-wrap narrow">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('lessons');"><i class="fa-solid fa-arrow-left"></i> Back to lessons</button>
+        <h1 class="nav-title" id="unitDetailTitle">Unit 1</h1>
+      </div>
+      <div id="unitDetailBody"></div>
+    </div>
+  </section>
+
+  <!-- ================= MOCK EXAMS ================= -->
+  <section class="view" id="view-mock">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Mock Exams</h1>
+      </div>
+      <p class="section-note">Practise with generated mock papers drawn from across the course. Each paper mixes questions from the units in its part, and your score is saved as you go.</p>
+      <div class="exam-filters" id="examFilters"></div>
+      <div class="exam-grid" id="examGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= CHEAT SHEET ================= -->
+  <section class="view" id="view-cheat">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Formula Cheat Sheet</h1>
+      </div>
+      <p class="section-note">Constants, equations, ions, and solubility rules at a glance.</p>
+      <div class="ref-tabs" id="cheatTabs">
+        <button class="tab active" data-tab="constants"><i class="fa-solid fa-calculator"></i> Constants &amp; Equations</button>
+        <button class="tab" data-tab="ions"><i class="fa-solid fa-layer-group"></i> Common Ions</button>
+        <button class="tab" data-tab="solubility"><i class="fa-solid fa-droplet"></i> Solubility Rules</button>
+        <button class="tab" data-tab="glossary"><i class="fa-solid fa-book"></i> Glossary</button>
+      </div>
+      <div class="ref-content">
+        <div class="tab-panel active" id="cheat-constants"></div>
+        <div class="tab-panel" id="cheat-ions"></div>
+        <div class="tab-panel" id="cheat-solubility"></div>
+        <div class="tab-panel" id="cheat-glossary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PERIODIC TABLE ================= -->
+  <section class="view" id="view-ptable">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Interactive Periodic Table</h1>
+      </div>
+      <p class="section-note">Colour-coded by element category. Click any element to see details and a fun fact in the slide-out panel.</p>
+      <div class="pt-layout">
+        <div>
+          <div class="ptable" id="ptableGrid"></div>
+          <div style="margin-top:var(--space-4);display:flex;gap:var(--space-4);flex-wrap:wrap" id="ptLegend"></div>
+        </div>
+        <div class="sidebar" id="ptSidebar">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> Element Details</h3>
+          <div class="sidebar-empty">Click an element on the table to see its details and a fun fact.</div>
+          <div class="sidebar-content hidden" id="ptSidebarContent">
+            <div class="elem-detail">
+              <div class="elem-sym" id="ptSym">—</div>
+              <div class="elem-name" id="ptName">—</div>
+              <div class="elem-meta">
+                <div><strong>Atomic number:</strong> <span id="ptZ">—</span></div>
+                <div><strong>Relative mass:</strong> <span id="ptAr">—</span></div>
+                <div><strong>Group:</strong> <span id="ptGroup">—</span></div>
+                <div><strong>Period:</strong> <span id="ptPeriod">—</span></div>
+                <div><strong>Category:</strong> <span id="ptCat" style="text-transform:capitalize">—</span></div>
+              </div>
+              <div class="elem-fact" id="ptFact">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STUDY PLAN ================= -->
+  <section class="view" id="view-plan">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">12-Week Study Plan</h1>
+      </div>
+      <p class="section-note">A suggested week-by-week plan covering all 40 units. Click units to open them. Complete a week to earn a tick-off animation.</p>
+      <div class="plan-grid" id="planGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= FLASHCARDS ================= -->
+  <section class="view" id="view-flashcards">
+    <div class="view-wrap">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title" id="fcFolderHeader">Flashcards</h1>
+      </div>
+      <div class="flashcards-layout">
+        <div class="fc-folders">
+          <h3><i class="fa-solid fa-folder"></i> Folders</h3>
+          <div class="fc-folder-list" id="fcFolders"></div>
+        </div>
+        <div class="fc-decks" id="fcDecks">
+          <div class="fc-header">
+            <h3 style="margin:0;font-size:1.1rem">Decks</h3>
+          </div>
+          <div class="fc-deck-grid" id="fcDeckGrid"></div>
+        </div>
+        <div class="fc-study-view" id="fcStudyView">
+          <div class="fc-header" style="margin-bottom:var(--space-6)">
+            <button class="btn-ghost btn-small" onclick="app.backToDecks()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <h3 style="margin:0 0 0 var(--space-3);flex:1" id="fcDeckTitle">Deck</h3>
+            <span id="fcDeckProgress" style="font-size:0.8rem;color:var(--muted)">0 / 0</span>
+          </div>
+          <div class="fc-card-stage" id="fcCardStage"></div>
+          <div class="fc-card-actions">
+            <button class="fc-btn-dontknow" onclick="app.markFlashcard(false)"><i class="fa-solid fa-xmark"></i> Don't Know</button>
+            <button class="fc-btn-know" onclick="app.markFlashcard(true)"><i class="fa-solid fa-check"></i> Know It</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NOTIFICATIONS ================= -->
+  <section class="view" id="view-notifications">
+    <div class="view-wrap tight">
+      <div class="nav-bar">
+        <button class="btn-ghost" onclick="app.nav('dashboard');"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</button>
+        <h1 class="nav-title">Notifications</h1>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="data/units.js"></script>
+<script src="data/elements.js"></script>
+<script src="data/reference.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

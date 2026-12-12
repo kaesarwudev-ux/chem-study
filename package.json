@@ -1,0 +1,9 @@
+{
+  "name": "chem-study-v3",
+  "version": "3.0.0",
+  "description": "NZ Chemistry Olympiad study platform — Liquid Glass design",
+  "private": true,
+  "scripts": {
+    "vercel-build": "echo 'Static site — no build step required' && exit 0"
+  }
+}
